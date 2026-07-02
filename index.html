@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imara Precast and Concrete — Quote / Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concrete:#E7E3D8; --concrete-dark:#C9C3B3; --ink:#2A2822; --ink-soft:#6B6659;
+    --card:#FAF8F3; --rust:#B5502E; --rust-dark:#8A3A1F; --line:#D8D3C4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--concrete);color:var(--ink);font-family:'IBM Plex Sans',sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;margin:0 0 4px}
+  .sub{color:var(--ink-soft);font-size:13px;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 24px}
+  .panel{background:var(--card);border:1px solid var(--line);margin-bottom:20px}
+  .panel-head{padding:12px 16px;border-bottom:1px solid var(--line);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px}
+  .panel-body{padding:16px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.04em}
+  input,select,textarea{width:100%;border:1px solid var(--concrete-dark);background:#fff;padding:8px 10px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ink);border-radius:2px}
+  textarea{resize:vertical;min-height:50px}
+  .toggle{display:flex;gap:6px;margin-bottom:14px}
+  .toggle button{font-size:12px;padding:6px 14px;background:transparent;border:1px solid var(--ink);color:var(--ink);cursor:pointer;border-radius:2px}
+  .toggle button.active{background:var(--ink);color:var(--card)}
+  .items-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+  .items-table th{font-size:10px;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:6px 4px;border-bottom:1px solid var(--ink)}
+  .items-table td{padding:5px 4px;vertical-align:top}
+  .items-table input{padding:6px 8px;font-size:13px}
+  .rm-row{background:transparent;border:none;color:var(--rust);cursor:pointer;font-size:16px;padding:4px 8px}
+  .btn-ghost{font-size:12px;padding:7px 14px;background:transparent;border:1px solid var(--concrete-dark);color:var(--ink-soft);cursor:pointer;border-radius:2px}
+  .btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+  .btn-primary{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;background:var(--rust);color:#fff;border:none;padding:10px 20px;cursor:pointer;border-radius:2px}
+  .btn-primary:hover{background:var(--rust-dark)}
+  .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+
+  /* ---- Invoice preview ---- */
+  #invoice-preview{background:#fff;border:1px solid var(--line);padding:36px;font-family:'IBM Plex Sans',sans-serif;color:#1a1a1a}
+  .doc-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:20px}
+  .doc-head h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0}
+  .doc-head .biz-details{font-size:12px;color:#555;margin-top:4px;line-height:1.5}
+  .doc-type{text-align:right}
+  .doc-type .type-label{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:var(--rust);text-transform:uppercase;letter-spacing:0.05em}
+  .doc-type .doc-meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#555;margin-top:4px}
+  .bill-to{margin-bottom:20px}
+  .bill-to .label{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#888;margin-bottom:4px}
+  .bill-to .client-name{font-weight:500;font-size:15px}
+  .bill-to .client-detail{font-size:13px;color:#555}
+  table.preview-items{width:100%;border-collapse:collapse;margin-bottom:20px}
+  table.preview-items th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#888;padding:8px 6px;border-bottom:2px solid #1a1a1a}
+  table.preview-items td{padding:9px 6px;border-bottom:1px solid #e5e0d5;font-size:13px}
+  table.preview-items td.num{font-family:'IBM Plex Mono',monospace;text-align:right}
+  .totals{margin-left:auto;width:260px}
+  .totals-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+  .totals-row.grand{border-top:2px solid #1a1a1a;margin-top:6px;padding-top:10px;font-weight:700;font-size:16px;font-family:'IBM Plex Mono',monospace}
+  .doc-notes{margin-top:24px;font-size:12px;color:#555;line-height:1.6;border-top:1px solid #e5e0d5;padding-top:14px}
+
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .wrap{max-width:none;padding:0}
+    #invoice-preview{border:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="no-print">
+    <h1>Quote / Invoice generator</h1>
+    <p class="sub">Fill in details, preview below, then print or save as PDF</p>
+
+    <div class="panel">
+      <div class="panel-head">Your business details (saved on this device)</div>
+      <div class="panel-body">
+        <div class="row">
+          <div><label>Company name</label><input id="biz-name" value="Imara Precast and Concrete"></div>
+          <div><label>Phone</label><input id="biz-phone" placeholder="e.g. 07XX XXX XXX"></div>
+          <div><label>Location</label><input id="biz-location" placeholder="e.g. Kiambu, Kenya"></div>
+          <div><label>KRA PIN (optional)</label><input id="biz-pin" placeholder="Optional"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">Document</div>
+      <div class="panel-body">
+        <div class="toggle">
+          <button type="button" id="tab-quote" class="active">Quote</button>
+          <button type="button" id="tab-invoice">Invoice</button>
+        </div>
+        <div class="row">
+          <div><label>Document number</label><input id="doc-number" readonly></div>
+          <div><label>Date</label><input type="date" id="doc-date"></div>
+          <div><label id="valid-label">Valid until (quotes only)</label><input type="date" id="doc-valid"></div>
+        </div>
+        <div class="row">
+          <div><label>Client name</label><input id="client-name" placeholder="Client or company name"></div>
+          <div><label>Client phone</label><input id="client-phone" placeholder="Optional"></div>
+          <div><label>Client location</label><input id="client-location" placeholder="Optional"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">Items</div>
+      <div class="panel-body">
+        <table class="items-table" id="items-table">
+          <thead>
+            <tr><th style="width:36%">Description</th><th style="width:14%">Qty</th><th style="width:14%">Unit</th><th style="width:18%">Unit price (KES)</th><th style="width:14%">Total</th><th></th></tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+        <button type="button" class="btn-ghost" id="add-row">+ Add item</button>
+
+        <div class="row" style="margin-top:16px">
+          <div><label>Discount (KES, optional)</label><input type="number" id="discount" min="0" step="1" value="0"></div>
+        </div>
+        <div>
+          <label>Notes / terms</label>
+          <textarea id="doc-notes">Prices valid for 14 days from date of issue. Payment on delivery unless otherwise agreed.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" id="new-doc">New document</button>
+      <button type="button" class="btn-primary" id="print-btn">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div id="invoice-preview">
+    <div class="doc-head">
+      <div>
+        <h2 id="pv-biz-name">Imara Precast and Concrete</h2>
+        <div class="biz-details" id="pv-biz-details"></div>
+      </div>
+      <div class="doc-type">
+        <div class="type-label" id="pv-doc-type">Quote</div>
+        <div class="doc-meta" id="pv-doc-meta"></div>
+      </div>
+    </div>
+
+    <div class="bill-to">
+      <div class="label" id="pv-bill-label">Quote for</div>
+      <div class="client-name" id="pv-client-name">—</div>
+      <div class="client-detail" id="pv-client-detail"></div>
+    </div>
+
+    <table class="preview-items">
+      <thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit price</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody id="pv-items"></tbody>
+    </table>
+
+    <div class="totals">
+      <div class="totals-row"><span>Subtotal</span><span id="pv-subtotal">KES 0</span></div>
+      <div class="totals-row" id="pv-discount-row" style="display:none"><span>Discount</span><span id="pv-discount">KES 0</span></div>
+      <div class="totals-row grand"><span>Total</span><span id="pv-total">KES 0</span></div>
+    </div>
+
+    <div class="doc-notes" id="pv-notes"></div>
+  </div>
+
+</div>
+
+<script>
+const BIZ_KEY = 'imara_biz_info';
+const COUNTER_KEY = 'imara_doc_counter';
+let docType = 'quote';
+let itemRowId = 0;
+
+function fmt(n){ return 'KES ' + Math.round(n).toLocaleString('en-KE'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+// ---- business info persistence ----
+function loadBiz(){
+  try{
+    const raw = localStorage.getItem(BIZ_KEY);
+    if(raw){
+      const b = JSON.parse(raw);
+      document.getElementById('biz-name').value = b.name || 'Imara Precast and Concrete';
+      document.getElementById('biz-phone').value = b.phone || '';
+      document.getElementById('biz-location').value = b.location || '';
+      document.getElementById('biz-pin').value = b.pin || '';
+    }
+  }catch(e){}
+}
+function saveBiz(){
+  try{
+    localStorage.setItem(BIZ_KEY, JSON.stringify({
+      name: document.getElementById('biz-name').value,
+      phone: document.getElementById('biz-phone').value,
+      location: document.getElementById('biz-location').value,
+      pin: document.getElementById('biz-pin').value
+    }));
+  }catch(e){}
+}
+['biz-name','biz-phone','biz-location','biz-pin'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => { saveBiz(); updatePreview(); });
+});
+
+// ---- document numbering ----
+function getCounters(){
+  try{
+    const raw = localStorage.getItem(COUNTER_KEY);
+    return raw ? JSON.parse(raw) : { quote: 0, invoice: 0 };
+  }catch(e){ return { quote: 0, invoice: 0 }; }
+}
+function nextDocNumber(type, advance){
+  const c = getCounters();
+  if(advance){ c[type] = (c[type] || 0) + 1; try{ localStorage.setItem(COUNTER_KEY, JSON.stringify(c)); }catch(e){} }
+  const n = c[type] || 1;
+  const prefix = type === 'quote' ? 'Q' : 'INV';
+  return prefix + '-' + String(n).padStart(4, '0');
+}
+
+function setDocType(type){
+  docType = type;
+  document.getElementById('tab-quote').classList.toggle('active', type === 'quote');
+  document.getElementById('tab-invoice').classList.toggle('active', type === 'invoice');
+  document.getElementById('valid-label').textContent = type === 'quote' ? 'Valid until (quotes only)' : 'Valid until (n/a for invoices)';
+  document.getElementById('doc-number').value = nextDocNumber(type, false);
+  updatePreview();
+}
+document.getElementById('tab-quote').addEventListener('click', () => setDocType('quote'));
+document.getElementById('tab-invoice').addEventListener('click', () => setDocType('invoice'));
+
+// ---- items ----
+function addRow(desc, qty, unit, price){
+  itemRowId++;
+  const tbody = document.getElementById('items-body');
+  const tr = document.createElement('tr');
+  tr.dataset.id = itemRowId;
+  tr.innerHTML =
+    '<td><input class="it-desc" value="' + (desc || '') + '" placeholder="e.g. Paving blocks (cabro)"></td>' +
+    '<td><input class="it-qty" type="number" min="0" step="1" value="' + (qty ?? 1) + '"></td>' +
+    '<td><input class="it-unit" value="' + (unit || 'pcs') + '"></td>' +
+    '<td><input class="it-price" type="number" min="0" step="1" value="' + (price ?? 0) + '"></td>' +
+    '<td class="it-total" style="font-family:\'IBM Plex Mono\',monospace;padding-top:10px">KES 0</td>' +
+    '<td><button type="button" class="rm-row">×</button></td>';
+  tbody.appendChild(tr);
+  tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updatePreview));
+  tr.querySelector('.rm-row').addEventListener('click', () => { tr.remove(); updatePreview(); });
+}
+document.getElementById('add-row').addEventListener('click', () => addRow());
+
+// ---- preview + totals ----
+function updatePreview(){
+  document.getElementById('pv-biz-name').textContent = document.getElementById('biz-name').value || 'Imara Precast and Concrete';
+  const details = [document.getElementById('biz-phone').value, document.getElementById('biz-location').value, document.getElementById('biz-pin').value ? 'PIN: ' + document.getElementById('biz-pin').value : '']
+    .filter(Boolean).join(' · ');
+  document.getElementById('pv-biz-details').textContent = details;
+
+  document.getElementById('pv-doc-type').textContent = docType === 'quote' ? 'Quote' : 'Invoice';
+  document.getElementById('pv-bill-label').textContent = docType === 'quote' ? 'Quote for' : 'Invoice to';
+
+  const num = document.getElementById('doc-number').value;
+  const date = document.getElementById('doc-date').value;
+  const valid = document.getElementById('doc-valid').value;
+  let meta = num + ' · ' + date;
+  if(docType === 'quote' && valid) meta += ' · Valid until ' + valid;
+  document.getElementById('pv-doc-meta').textContent = meta;
+
+  document.getElementById('pv-client-name').textContent = document.getElementById('client-name').value || '—';
+  const cdetail = [document.getElementById('client-phone').value, document.getElementById('client-location').value].filter(Boolean).join(' · ');
+  document.getElementById('pv-client-detail').textContent = cdetail;
+
+  const rows = document.querySelectorAll('#items-body tr');
+  let subtotal = 0;
+  let pvRows = '';
+  rows.forEach(tr => {
+    const desc = tr.querySelector('.it-desc').value || '';
+    const qty = Number(tr.querySelector('.it-qty').value) || 0;
+    const unit = tr.querySelector('.it-unit').value || '';
+    const price = Number(tr.querySelector('.it-price').value) || 0;
+    const total = qty * price;
+    subtotal += total;
+    tr.querySelector('.it-total').textContent = fmt(total);
+    pvRows += '<tr><td>' + desc + '</td><td class="num">' + qty + ' ' + unit + '</td><td class="num">' + fmt(price) + '</td><td class="num">' + fmt(total) + '</td></tr>';
+  });
+  document.getElementById('pv-items').innerHTML = pvRows || '<tr><td colspan="4" style="color:#999">No items yet</td></tr>';
+
+  const discount = Number(document.getElementById('discount').value) || 0;
+  const grandTotal = Math.max(0, subtotal - discount);
+  document.getElementById('pv-subtotal').textContent = fmt(subtotal);
+  document.getElementById('pv-discount').textContent = fmt(discount);
+  document.getElementById('pv-discount-row').style.display = discount > 0 ? 'flex' : 'none';
+  document.getElementById('pv-total').textContent = fmt(grandTotal);
+
+  document.getElementById('pv-notes').textContent = document.getElementById('doc-notes').value;
+}
+
+['doc-date','doc-valid','client-name','client-phone','client-location','discount','doc-notes'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updatePreview);
+});
+
+document.getElementById('print-btn').addEventListener('click', () => {
+  nextDocNumber(docType, true);
+  window.print();
+});
+
+document.getElementById('new-doc').addEventListener('click', () => {
+  document.getElementById('items-body').innerHTML = '';
+  document.getElementById('client-name').value = '';
+  document.getElementById('client-phone').value = '';
+  document.getElementById('client-location').value = '';
+  document.getElementById('discount').value = 0;
+  document.getElementById('doc-date').value = todayStr();
+  document.getElementById('doc-valid').value = '';
+  document.getElementById('doc-number').value = nextDocNumber(docType, false);
+  addRow();
+  updatePreview();
+});
+
+// ---- init ----
+loadBiz();
+document.getElementById('doc-date').value = todayStr();
+setDocType('quote');
+addRow('Paving blocks (cabro)', 50, 'pcs', 250);
+updatePreview();
+</script>
+</body>
+</html>
